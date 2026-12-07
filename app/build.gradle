@@ -18,7 +18,6 @@ android {
                 install "flask"
                 install "yt-dlp"
                 install "deep-translator"
-                install "faster-whisper"
             }
         }
     }
