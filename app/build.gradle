@@ -32,8 +32,7 @@ android {
     }
 }
 dependencies {
-    implementation fileTree(dir: 'libs', include: ['*.aar'])
     implementation 'androidx.appcompat:appcompat:1.6.1'
     implementation 'com.google.android.material:material:1.11.0'
-    implementation 'com.arthenica:smart-exception-java:0.2.1'
+    implementation 'com.moizhassan.ffmpeg:ffmpeg-kit-16kb:6.0.0'
 }
