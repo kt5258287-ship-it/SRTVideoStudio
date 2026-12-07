@@ -1,4 +1,4 @@
-import os, subprocess, glob, re, threading
+import os, subprocess, glob, re, threading, time
 from flask import Flask, render_template, request, jsonify, send_from_directory
 from deep_translator import GoogleTranslator
 from java import jclass
@@ -18,12 +18,10 @@ PROGRESS = {"percent": 0, "status": "အသင့်ဖြစ်ပါပြီ"
 def set_prog(p, s, done=False, res=None, err=None):
     PROGRESS.update({"percent": int(p), "status": s, "done": done, "result": res, "error": err})
 
-def get_bins():
+def get_whisper_paths():
     Python = jclass("com.chaquo.python.Python")
     context = Python.getPlatform().getApplication()
-    ndir = context.getApplicationInfo().nativeLibraryDir
-    w_bin = os.path.join(ndir, "libwhisper.so")
-    f_bin = os.path.join(ndir, "libffmpeg.so")
+    w_bin = os.path.join(context.getApplicationInfo().nativeLibraryDir, "libwhisper.so")
     model_path = os.path.join(BASE_DIR, "ggml-tiny.bin")
     if not os.path.exists(model_path):
         inp = context.getAssets().open("ggml-tiny.bin")
@@ -34,28 +32,24 @@ def get_bins():
                 if n <= 0: break
                 out.write(buf[:n])
         inp.close()
-    return w_bin, f_bin, model_path
+    return w_bin, model_path
 
-def run_ffmpeg(args_list, track_dur=0):
-    _, f_bin, _ = get_bins()
-    cmd = [f_bin] + args_list
-    if track_dur > 0:
-        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors='ignore')
-        for line in proc.stdout:
-            m = re.search(r'time=(\d+):(\d+):(\d+)', line)
-            if m:
-                sec = int(m.group(1))*3600 + int(m.group(2))*60 + int(m.group(3))
+def run_ffmpeg(cmd_str, track_dur=0):
+    FFmpegKit = jclass("com.arthenica.ffmpegkit.FFmpegKit")
+    session = FFmpegKit.executeAsync(cmd_str)
+    while str(session.getState()) not in ["COMPLETED", "FAILED"]:
+        if track_dur > 0:
+            stats = session.getLastReceivedStatistics()
+            if stats:
+                sec = stats.getTime() / 1000.0
                 pct = min(99, int((sec / max(1, track_dur)) * 100))
                 set_prog(pct, f"Video Render လုပ်နေသည်... ({pct}%)")
-        proc.wait()
-    else:
-        subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        time.sleep(0.5)
 
 def get_duration(file_path):
-    _, f_bin, _ = get_bins()
-    res = subprocess.run([f_bin, '-i', file_path], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors='ignore')
-    m = re.search(r'Duration:\s*(\d+):(\d+):(\d+)', res.stdout)
-    return (int(m.group(1))*3600 + int(m.group(2))*60 + int(m.group(3))) if m else 10.0
+    FFprobeKit = jclass("com.arthenica.ffmpegkit.FFprobeKit")
+    info = FFprobeKit.getMediaInformation(file_path).getMediaInformation()
+    return float(info.getDuration()) if info and info.getDuration() else 10.0
 
 @app.route('/')
 def index():
@@ -121,9 +115,9 @@ def extract_srt():
                 return
 
             set_prog(48, "အသံဖိုင် ပြင်ဆင်နေသည်...")
-            run_ffmpeg(['-y', '-i', audio_raw, '-ar', '16000', '-ac', '1', '-c:a', 'pcm_s16le', audio_wav])
+            run_ffmpeg(f'-y -i "{audio_raw}" -ar 16000 -ac 1 -c:a pcm_s16le "{audio_wav}"')
             dur = get_duration(audio_wav)
-            w_bin, _, model_path = get_bins()
+            w_bin, model_path = get_whisper_paths()
             out_prefix = os.path.join(OUTPUT_FOLDER, 'extracted_ai')
             
             w_cmd = [w_bin, '-t', '4', '-m', model_path, '-f', audio_wav, '-osrt', '-of', out_prefix]
@@ -209,14 +203,13 @@ def export_video():
             f_style = f"FontName={st.get('font','Sans')},FontSize={st.get('size',20)},PrimaryColour={p_col},BackColour={b_col},BorderStyle={3 if bg_on else 1},Outline=1,Shadow=0"
             
             vf = [f"subtitles='{temp_srt}':fontsdir='{FONT_FOLDER}':force_style='{f_style}'"]
-            args = ['-y', '-i', in_video]
+            af = ""
             if data.get('bypass', False):
                 vf.insert(0, "setpts=0.97*PTS,crop=iw*0.95:ih*0.95,scale=iw:ih,eq=contrast=1.05:saturation=1.08")
-                args.extend(['-af', 'asetrate=44100*1.03,aresample=44100'])
+                af = '-af "asetrate=44100*1.03,aresample=44100"'
 
-            args.extend(['-vf', ','.join(vf), '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '24', '-c:a', 'aac', out_video])
             dur = get_duration(in_video)
-            run_ffmpeg(args, dur)
+            run_ffmpeg(f'-y -i "{in_video}" -vf "{",".join(vf)}" {af} -c:v libx264 -preset ultrafast -crf 24 -c:a aac "{out_video}"', dur)
             set_prog(100, "Export MP4 ပြီးစီးပါပြီ!", True, {'video_url': '/files/outputs/final_export.mp4'})
         except Exception as e:
             set_prog(0, "Export Error", True, err=str(e))
