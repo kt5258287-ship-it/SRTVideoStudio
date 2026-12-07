@@ -36,7 +36,7 @@ def get_whisper_paths():
 
 def run_ffmpeg(cmd_str, track_dur=0):
     FFmpegKit = jclass("com.arthenica.ffmpegkit.FFmpegKit")
-    session = FFmpegKit.executeAsync(cmd_str)
+    session = FFmpegKit.executeAsync(cmd_str, None)
     while str(session.getState()) not in ["COMPLETED", "FAILED"]:
         if track_dur > 0:
             stats = session.getLastReceivedStatistics()
