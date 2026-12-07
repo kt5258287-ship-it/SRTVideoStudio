@@ -15,10 +15,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v3
         with:
           gradle-version: '8.5'
-      - name: Build Android Native Whisper & FFmpeg
+      - name: Build Android Native Whisper & FFmpeg AAR
         run: |
           echo "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4KPG1hbmlmZXN0IHhtbG5zOmFuZHJvaWQ9Imh0dHA6Ly9zY2hlbWFzLmFuZHJvaWQuY29tL2Fway9yZXMvYW5kcm9pZCI+CiAgICA8dXNlcy1wZXJtaXNzaW9uIGFuZHJvaWQ6bmFtZT0iYW5kcm9pZC5wZXJtaXNzaW9uLklOVEVSTkVUIiAvPgogICAgPHVzZXMtcGVybWlzc2lvbiBhbmRyb2lkOm5hbWU9ImFuZHJvaWQucGVybWlzc2lvbi5SRUFEX0VYVEVSTkFMX1NUT1JBR0UiIC8+CiAgICA8dXNlcy1wZXJtaXNzaW9uIGFuZHJvaWQ6bmFtZT0iYW5kcm9pZC5wZXJtaXNzaW9uLldSSVRFX0VYVEVSTkFMX1NUT1JBR0UiIC8+CiAgICA8dXNlcy1wZXJtaXNzaW9uIGFuZHJvaWQ6bmFtZT0iYW5kcm9pZC5wZXJtaXNzaW9uLlJFQURfTUVESUFfVklERU8iIC8+CiAgICA8YXBwbGljYXRpb24gYW5kcm9pZDpsYWJlbD0iU1JUIFZpZGVvIFN0dWRpbyIgYW5kcm9pZDp0aGVtZT0iQHN0eWxlL1RoZW1lLkFwcENvbXBhdC5Ob0FjdGlvbkJhciIgYW5kcm9pZDp1c2VzQ2xlYXJ0ZXh0VHJhZmZpYz0idHJ1ZSI+CiAgICAgICAgPGFjdGl2aXR5IGFuZHJvaWQ6bmFtZT0iLk1haW5BY3Rpdml0eSIgYW5kcm9pZDpleHBvcnRlZD0idHJ1ZSI+CiAgICAgICAgICAgIDxpbnRlbnQtZmlsdGVyPgogICAgICAgICAgICAgICAgPGFjdGlvbiBhbmRyb2lkOm5hbWU9ImFuZHJvaWQuaW50ZW50LmFjdGlvbi5NQUlOIiAvPgogICAgICAgICAgICAgICAgPGNhdGVnb3J5IGFuZHJvaWQ6bmFtZT0iYW5kcm9pZC5pbnRlbnQuY2F0ZWdvcnkuTEFVTkNIRVIiIC8+CiAgICAgICAgICAgIDwvaW50ZW50LWZpbHRlcj4KICAgICAgICA8L2FjdGl2aXR5PgogICAgPC9hcHBsaWNhdGlvbj4KPC9tYW5pZmVzdD4=" | base64 -d > app/src/main/AndroidManifest.xml
-          mkdir -p app/src/main/jniLibs/arm64-v8a app/src/main/assets
+          mkdir -p app/src/main/jniLibs/arm64-v8a app/src/main/assets app/libs
           
           REPO=$(echo "aHR0cHM6Ly9naXRodWIuY29tL2dnbWwtb3JnL3doaXNwZXIuY3BwLmdpdA==" | base64 -d)
           git clone "$REPO"
@@ -30,11 +30,12 @@ jobs:
           cp models/ggml-tiny.bin ../app/src/main/assets/
           cd ..
 
-          FFURL=$(echo "aHR0cHM6Ly9naXRodWIuY29tL0phdmF2aWR4L2ZmbXBlZy1hbmRyb2lkLW1ha2VyL3JlbGVhc2VzL2Rvd25sb2FkLzYuMC9mZm1wZWctNi4wLWFuZHJvaWQtYXJtNjQtdjhhLnRhci5neg==" | base64 -d)
-          curl -L "$FFURL" -o ff.tar.gz
-          tar -xzf ff.tar.gz
-          find . -name "ffmpeg" -type f -exec cp {} app/src/main/jniLibs/arm64-v8a/libffmpeg.so \;
-          ls -lh app/src/main/jniLibs/arm64-v8a/
+          API=$(echo "aHR0cHM6Ly9hcGkuZ2l0aHViLmNvbS9yZXBvcy90YW5lcnN1bmVyL2ZmbXBlZy1raXQvcmVsZWFzZXM=" | base64 -d)
+          URL=$(curl -s "$API" | grep -o 'https://[^"]*ffmpeg-kit-full-gpl-[^"]*android-aar\.zip' | head -n 1)
+          echo "Downloading: $URL"
+          curl -fL "$URL" -o ff.zip
+          unzip -o ff.zip -d ff_aar
+          find ff_aar -name "*.aar" -exec cp {} app/libs/ \;
       - run: gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with:
