@@ -2,6 +2,7 @@ import os, subprocess, glob, re, threading
 from flask import Flask, render_template, request, jsonify, send_from_directory
 from deep_translator import GoogleTranslator
 from java import jclass
+import yt_dlp
 
 app = Flask(__name__)
 BASE_DIR = os.path.join(os.path.expanduser("~"), "srt_data")
@@ -79,8 +80,16 @@ def extract_srt():
         try:
             set_prog(10, "CC Subtitle စစ်ဆေးနေသည်...")
             for f in glob.glob(os.path.join(OUTPUT_FOLDER, 'extracted*')): os.remove(f)
-            sub_lang = 'en,my,zh-Hans,zh-Hant' if lang == 'auto' else lang
-            subprocess.run(['yt-dlp', '--extractor-args', 'youtube:player_client=android', '--skip-download', '--write-subs', '--write-auto-subs', '--sub-lang', sub_lang, '--convert-subs', 'srt', '-o', os.path.join(OUTPUT_FOLDER, 'extracted.%(ext)s'), url], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            sub_langs = ['en', 'my', 'zh-Hans', 'zh-Hant'] if lang == 'auto' else [lang]
+            ydl_opts_cc = {
+                'skip_download': True, 'writesubtitles': True, 'writeautomaticsub': True,
+                'subtitleslangs': sub_langs, 'subtitlesformat': 'srt',
+                'outtmpl': os.path.join(OUTPUT_FOLDER, 'extracted.%(ext)s'),
+                'extractor_args': {'youtube': {'player_client': ['android']}}, 'quiet': True
+            }
+            try:
+                with yt_dlp.YoutubeDL(ydl_opts_cc) as ydl: ydl.download([url])
+            except: pass
             
             srt_files = glob.glob(os.path.join(OUTPUT_FOLDER, 'extracted*.srt'))
             if srt_files:
@@ -94,12 +103,24 @@ def extract_srt():
             for f in [audio_raw, audio_wav]:
                 if os.path.exists(f): os.remove(f)
 
-            subprocess.run(['yt-dlp', '--extractor-args', 'youtube:player_client=android', '-f', 'bestaudio/best', '-o', audio_raw, url])
+            def dl_hook(d):
+                if d['status'] == 'downloading':
+                    total = d.get('total_bytes') or d.get('total_bytes_estimate') or 1
+                    pct = 25 + int((d.get('downloaded_bytes', 0) / total) * 20)
+                    set_prog(pct, f"အသံဖိုင် ဒေါင်းလုဒ်ဆွဲနေသည်... ({pct}%)")
+
+            ydl_opts_audio = {
+                'format': 'bestaudio/best', 'outtmpl': audio_raw,
+                'extractor_args': {'youtube': {'player_client': ['android']}},
+                'progress_hooks': [dl_hook], 'quiet': True
+            }
+            with yt_dlp.YoutubeDL(ydl_opts_audio) as ydl: ydl.download([url])
+
             if not os.path.exists(audio_raw):
                 set_prog(0, "အမှားဖြစ်ပွားပါသည်", True, err="ဗီဒီယို အသံဖိုင် ဒေါင်းလုဒ်ဆွဲ၍ မရပါ")
                 return
 
-            set_prog(45, "အသံဖိုင် ပြင်ဆင်နေသည်...")
+            set_prog(48, "အသံဖိုင် ပြင်ဆင်နေသည်...")
             run_ffmpeg(['-y', '-i', audio_raw, '-ar', '16000', '-ac', '1', '-c:a', 'pcm_s16le', audio_wav])
             dur = get_duration(audio_wav)
             w_bin, _, model_path = get_bins()
