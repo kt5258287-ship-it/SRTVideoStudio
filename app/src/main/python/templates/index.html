@@ -1,172 +1,96 @@
 <!DOCTYPE html>
 <html lang="my">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SRT Video Studio</title>
 <style>
-  * { box-sizing: border-box; font-family: sans-serif; }
-  body { margin: 0; background: #121212; color: #fff; padding-bottom: 40px; }
-  .tabs { display: flex; background: #1f1f1f; position: sticky; top: 0; z-index: 100; border-bottom: 1px solid #333; }
-  .tab-btn { flex: 1; padding: 14px 8px; background: none; border: none; color: #aaa; font-weight: bold; font-size: 14px; cursor: pointer; }
-  .tab-btn.active { color: #00e676; border-bottom: 3px solid #00e676; }
-  .tab-content { display: none; padding: 16px; }
-  .tab-content.active { display: block; }
-  input, select, textarea, button { width: 100%; padding: 10px; margin: 6px 0 12px; border-radius: 8px; border: 1px solid #333; background: #1e1e1e; color: #fff; font-size: 14px; }
-  button.primary { background: #00e676; color: #000; font-weight: bold; border: none; }
-  button.secondary { background: #2979ff; color: #fff; font-weight: bold; border: none; }
-  button.danger { background: #ff5252; color: #fff; border: none; width: auto; padding: 6px 10px; }
-  .video-box { position: relative; width: 100%; background: #000; border-radius: 8px; overflow: hidden; margin-bottom: 10px; }
-  video { width: 100%; display: block; max-height: 240px; }
-  #live-sub { position: absolute; bottom: 12%; left: 5%; right: 5%; text-align: center; pointer-events: none; padding: 4px 8px; border-radius: 4px; line-height: 1.4; }
-  .sub-item { background: #1e1e1e; padding: 10px; border-radius: 8px; margin-bottom: 8px; border-left: 4px solid #00e676; }
-  .sub-item.hidden-sub { opacity: 0.4; border-left-color: #ff5252; }
-  .row { display: flex; gap: 8px; align-items: center; }
-  .row > * { flex: 1; }
-  .time-btn { padding: 4px 8px; margin: 0; font-size: 12px; background: #333; }
-  .loader { display: none; text-align: center; color: #00e676; font-weight: bold; margin: 10px 0; }
+  *{box-sizing:border-box;font-family:sans-serif}body{margin:0;background:#121212;color:#fff;padding-bottom:30px}
+  .tabs{display:flex;background:#1f1f1f;position:sticky;top:0;z-index:10;border-bottom:1px solid #333}
+  .tab-btn{flex:1;padding:14px 5px;background:none;border:none;color:#aaa;font-weight:bold}
+  .tab-btn.active{color:#00e676;border-bottom:3px solid #00e676}
+  .tab-content{display:none;padding:15px}.tab-content.active{display:block}
+  input,select,textarea,button{width:100%;padding:10px;margin:5px 0 10px;border-radius:8px;border:1px solid #333;background:#1e1e1e;color:#fff;font-size:14px}
+  button.primary{background:#00e676;color:#000;font-weight:bold;border:none}
+  button.secondary{background:#2979ff;color:#fff;font-weight:bold;border:none}
+  button.danger{background:#ff5252;color:#fff;border:none;width:auto;padding:5px 10px}
+  .video-box{position:relative;width:100%;background:#000;border-radius:8px;overflow:hidden;margin-bottom:10px}
+  video{width:100%;display:block;max-height:240px}
+  #live-sub{position:absolute;bottom:12%;left:5%;right:5%;text-align:center;pointer-events:none;padding:4px 8px;border-radius:4px}
+  .sub-item{background:#1e1e1e;padding:10px;border-radius:8px;margin-bottom:8px;border-left:4px solid #00e676}
+  .sub-item.hidden-sub{opacity:0.4;border-left-color:#ff5252}
+  .row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+  .time-btn{padding:4px;margin:0;font-size:12px;background:#333}
+  .prog-wrap{display:none;background:#222;border-radius:8px;padding:10px;margin:10px 0;border:1px solid #333}
+  .prog-bg{width:100%;height:12px;background:#333;border-radius:6px;overflow:hidden;margin-top:6px}
+  .prog-fill{height:100%;width:0%;background:#00e676;transition:width 0.3s}
+  .prog-txt{font-size:13px;color:#00e676;font-weight:bold;display:flex;justify-content:space-between}
 </style>
 </head>
 <body>
 <div class="tabs">
-  <button class="tab-btn active" onclick="openTab('tab1', this)">1. Extract</button>
-  <button class="tab-btn" onclick="openTab('tab2', this)">2. Translate</button>
-  <button class="tab-btn" onclick="openTab('tab3', this)">3. Studio</button>
+  <button class="tab-btn active" onclick="openTab('t1',this)">1. Extract</button>
+  <button class="tab-btn" onclick="openTab('t2',this)">2. Translate</button>
+  <button class="tab-btn" onclick="openTab('t3',this)">3. Studio</button>
 </div>
-<div id="tab1" class="tab-content active">
-  <h3>Link မှ SRT ထုတ်ယူရန်</h3>
-  <input type="text" id="video-url" placeholder="YouTube သို့မဟုတ် TikTok Link ထည့်ပါ...">
-  <select id="extract-lang">
-    <option value="auto">Auto Detect (အလိုအလျောက်)</option>
-    <option value="my">မြန်မာ (Myanmar)</option>
-    <option value="en">အင်္ဂလိပ် (English)</option>
-    <option value="zh">တရုတ် (Chinese)</option>
-  </select>
+<div id="t1" class="tab-content active">
+  <input type="text" id="url" placeholder="YouTube / TikTok Link ထည့်ပါ...">
+  <select id="elang"><option value="auto">Auto Detect</option><option value="my">Myanmar</option><option value="en">English</option><option value="zh">Chinese</option></select>
   <button class="primary" onclick="extractSRT()">SRT ထုတ်ယူမည်</button>
-  <div id="loader1" class="loader">လုပ်ဆောင်နေပါသည်... ခဏစောင့်ပါ...</div>
-  <textarea id="extracted-srt" rows="10" placeholder="ထွက်လာသော SRT စာသားများ ဤနေရာတွင် ပေါ်ပါမည်..."></textarea>
-  <div class="row">
-    <button class="secondary" onclick="downloadText('extracted-srt', 'extracted.srt')">.SRT သိမ်းမည်</button>
-    <button class="primary" onclick="sendToTab2()">Translate သို့ပို့မည်</button>
-  </div>
+  <div id="prog1" class="prog-wrap"><div class="prog-txt"><span id="p1-msg">စတင်နေသည်...</span><span id="p1-pct">0%</span></div><div class="prog-bg"><div id="p1-fill" class="prog-fill"></div></div></div>
+  <textarea id="esrt" rows="9" placeholder="SRT စာသားများ..."></textarea>
+  <div class="row"><button class="secondary" onclick="dlTxt('esrt','extracted.srt')">.SRT သိမ်းမည်</button><button class="primary" onclick="toT2()">Translate သို့</button></div>
 </div>
-<div id="tab2" class="tab-content">
-  <h3>SRT ဘာသာပြန်ရန်</h3>
-  <textarea id="source-srt" rows="8" placeholder="ဘာသာပြန်လိုသော SRT စာသားထည့်ပါ..."></textarea>
-  <select id="target-lang">
-    <option value="my">မြန်မာ (Myanmar)</option>
-    <option value="en">အင်္ဂလိပ် (English)</option>
-    <option value="zh-CN">တရုတ် (Chinese)</option>
-  </select>
-  <button class="primary" onclick="translateSRT()">ဘာသာပြန်မည်</button>
-  <div id="loader2" class="loader">ဘာသာပြန်နေပါသည်...</div>
-  <textarea id="translated-srt" rows="8" placeholder="ဘာသာပြန်ပြီးသား SRT..."></textarea>
-  <div class="row">
-    <button class="secondary" onclick="downloadText('translated-srt', 'translated.srt')">.SRT သိမ်းမည်</button>
-    <button class="primary" onclick="sendToTab3()">Studio သို့ပို့မည်</button>
-  </div>
+<div id="t2" class="tab-content">
+  <textarea id="ssrt" rows="8" placeholder="ဘာသာပြန်မည့် SRT..."></textarea>
+  <select id="tlang"><option value="my">Myanmar</option><option value="en">English</option><option value="zh-CN">Chinese</option></select>
+  <button class="primary" onclick="transSRT()">ဘာသာပြန်မည်</button>
+  <div id="prog2" class="prog-wrap"><div class="prog-txt"><span id="p2-msg">ဘာသာပြန်နေသည်...</span><span id="p2-pct">0%</span></div><div class="prog-bg"><div id="p2-fill" class="prog-fill"></div></div></div>
+  <textarea id="tsrt" rows="8" placeholder="ဘာသာပြန်ပြီး SRT..."></textarea>
+  <div class="row"><button class="secondary" onclick="dlTxt('tsrt','translated.srt')">.SRT သိမ်းမည်</button><button class="primary" onclick="toT3()">Studio သို့</button></div>
 </div>
-<div id="tab3" class="tab-content">
-  <h3>Video & Subtitle Studio</h3>
+<div id="t3" class="tab-content">
+  <div class="row"><div><label>Video</label><input type="file" id="vfile" accept="video/*" onchange="upMedia()"></div><div><label>SRT</label><input type="file" id="sfile" accept=".srt" onchange="upMedia()"></div></div>
+  <div id="prog-up" class="prog-wrap"><div class="prog-txt"><span id="pup-msg">Import လုပ်နေသည်...</span><span id="pup-pct">0%</span></div><div class="prog-bg"><div id="pup-fill" class="prog-fill"></div></div></div>
+  <div class="video-box"><video id="player" controls playsinline></video><div id="live-sub"></div></div>
   <div class="row">
-    <div><label>Video ရွေးရန်</label><input type="file" id="vid-file" accept="video/*" onchange="uploadMedia()"></div>
-    <div><label>SRT ရွေးရန်</label><input type="file" id="srt-file" accept=".srt" onchange="uploadMedia()"></div>
-  </div>
-  <div class="video-box">
-    <video id="player" controls playsinline></video>
-    <div id="live-sub"></div>
-  </div>
-  <h4>စာသား ဒီဇိုင်း (Styling)</h4>
-  <div class="row">
-    <select id="font-select" onchange="updatePreviewStyle()">
-      <option value="Sans">Default Sans</option>
-      <option value="Noto Sans Myanmar">Noto Sans Myanmar</option>
-      <option value="Pyidaungsu">Pyidaungsu</option>
-    </select>
-    <input type="number" id="font-size" value="20" min="10" max="60" onchange="updatePreviewStyle()">
+    <select id="fsel" onchange="upStyle()"><option value="Sans">Default Sans</option><option value="Noto Sans Myanmar">Noto Sans Myanmar</option><option value="Pyidaungsu">Pyidaungsu</option></select>
+    <input type="number" id="fsize" value="20" onchange="upStyle()">
   </div>
   <div class="row">
-    <div><label>Text Color</label><input type="color" id="text-color" value="#ffffff" onchange="updatePreviewStyle()"></div>
-    <div><label>BG Box</label><select id="bg-enable" onchange="updatePreviewStyle()"><option value="false">ပိတ်</option><option value="true">ဖွင့်</option></select></div>
-    <div><label>BG Color</label><input type="color" id="bg-color" value="#000000" onchange="updatePreviewStyle()"></div>
+    <div><label>Color</label><input type="color" id="tcol" value="#ffffff" onchange="upStyle()"></div>
+    <div><label>BG Box</label><select id="bgen" onchange="upStyle()"><option value="false">Off</option><option value="true">On</option></select></div>
+    <div><label>BG Color</label><input type="color" id="bgcol" value="#000000" onchange="upStyle()"></div>
   </div>
-  <div><label>Custom Font (.ttf)</label><input type="file" id="font-file" accept=".ttf" onchange="uploadFont()"></div>
-  <h4>စာတန်း တစ်ကြောင်းချင်းစီ ပြင်ရန်</h4>
-  <div id="sub-list" style="max-height: 300px; overflow-y: auto; margin-bottom: 12px;"></div>
-  <div class="row">
-    <button class="secondary" onclick="exportEditedSRT()">Edited SRT သိမ်းမည်</button>
-  </div>
+  <div><label>Custom Font (.ttf)</label><input type="file" id="ffile" accept=".ttf" onchange="upFont()"></div>
+  <div id="slist" style="max-height:260px;overflow-y:auto;margin-bottom:10px"></div>
+  <div class="row"><input type="checkbox" id="bypass" style="width:auto" checked><label for="bypass">Copyright Auto-Adjust</label></div>
+  <div class="row"><button class="secondary" onclick="expSRT()">Edited SRT</button><button class="primary" onclick="expVid()">Export MP4</button></div>
+  <div id="prog3" class="prog-wrap"><div class="prog-txt"><span id="p3-msg">Export လုပ်နေသည်...</span><span id="p3-pct">0%</span></div><div class="prog-bg"><div id="p3-fill" class="prog-fill"></div></div></div>
+  <div id="exp-res"></div>
 </div>
 <script>
-let subtitles = [];
-function openTab(id, btn) {
-  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
-  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-  btn.classList.add('active');
-}
-async function extractSRT() {
-  const url = document.getElementById('video-url').value;
-  const lang = document.getElementById('extract-lang').value;
-  document.getElementById('loader1').style.display = 'block';
-  const res = await fetch('/api/extract', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({url, lang}) });
-  const data = await res.json();
-  document.getElementById('loader1').style.display = 'none';
-  if (data.status === 'success') { document.getElementById('extracted-srt').value = data.srt; alert('အောင်မြင်ပါသည် (' + data.method + ')'); }
-  else { alert(data.message); }
-}
-function sendToTab2() { document.getElementById('source-srt').value = document.getElementById('extracted-srt').value; document.querySelectorAll('.tab-btn')[1].click(); }
-async function translateSRT() {
-  const srt = document.getElementById('source-srt').value;
-  const target_lang = document.getElementById('target-lang').value;
-  document.getElementById('loader2').style.display = 'block';
-  const res = await fetch('/api/translate', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({srt, target_lang}) });
-  const data = await res.json();
-  document.getElementById('loader2').style.display = 'none';
-  if (data.status === 'success') { document.getElementById('translated-srt').value = data.srt; }
-}
-function sendToTab3() { parseSRT(document.getElementById('translated-srt').value); document.querySelectorAll('.tab-btn')[2].click(); }
-function downloadText(elemId, filename) {
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([document.getElementById(elemId).value], {type: 'text/plain'}));
-  a.download = filename; a.click();
-}
-async function uploadMedia() {
-  const fd = new FormData();
-  const vid = document.getElementById('vid-file').files[0];
-  const srt = document.getElementById('srt-file').files[0];
-  if (vid) fd.append('video', vid);
-  if (srt) fd.append('srt', srt);
-  const res = await fetch('/api/upload', {method: 'POST', body: fd});
-  const data = await res.json();
-  if (data.video) document.getElementById('player').src = '/files/uploads/' + data.video;
-  if (data.srt_content) parseSRT(data.srt_content);
-}
-function timeToSec(t) { const [hms, ms] = t.trim().split(','); const [h, m, s] = hms.split(':').map(Number); return h * 3600 + m * 60 + s + Number(ms) / 1000; }
-function secToTime(sec) {
-  if (sec < 0) sec = 0;
-  return `${String(Math.floor(sec / 3600)).padStart(2, '0')}:${String(Math.floor((sec % 3600) / 60)).padStart(2, '0')}:${String(Math.floor(sec % 60)).padStart(2, '0')},${String(Math.round((sec % 1) * 1000)).padStart(3, '0')}`;
-}
-function parseSRT(text) {
-  subtitles = [];
-  text.trim().split(/\n\s*\n/).forEach(b => {
-    const lines = b.split('\n');
-    if (lines.length >= 3 && lines[1].includes('-->')) {
-      const [st, et] = lines[1].split('-->');
-      subtitles.push({ start: timeToSec(st), end: timeToSec(et), text: lines.slice(2).join('\n'), hidden: false });
-    }
-  });
-  renderSubList();
-}
-function renderSubList() {
-  const list = document.getElementById('sub-list'); list.innerHTML = '';
-  subtitles.forEach((s, i) => {
-    const div = document.createElement('div'); div.className = 'sub-item' + (s.hidden ? ' hidden-sub' : '');
-    div.innerHTML = `<div class="row" style="font-size:12px;"><span>${secToTime(s.start)} -> ${secToTime(s.end)}</span>
-      <button class="time-btn" onclick="adjTime(${i},-0.5)">-0.5s</button><button class="time-btn" onclick="adjTime(${i},0.5)">+0.5s</button>
-      <button class="danger" onclick="toggleHide(${i})">${s.hidden?'ပြန်ဖော်':'ဖျောက်'}</button></div>
-      <textarea rows="2" onchange="subtitles[${i}].text=this.value">${s.text}</textarea>`;
-    list.appendChild(div);
-  });
-}
-function adjTime(i, d) { subtitles[i].start = Math.max(0, subtitles[i].start + d); subtitles[i].end = Math.max(0.5, subtitles[i].end + d); renderSubList(); }
+let subs=[],vName='';
+function openTab(id,b){document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.tab-btn').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');b.classList.add('active')}
+function poll(p,cb){document.getElementById('prog'+p).style.display='block';let t=setInterval(async()=>{let r=await fetch('/api/progress'),d=await r.json();document.getElementById('p'+p+'-msg').innerText=d.status;document.getElementById('p'+p+'-pct').innerText=d.percent+'%';document.getElementById('p'+p+'-fill').style.width=d.percent+'%';if(d.done){clearInterval(t);if(d.error)alert(d.error);else if(cb)cb(d.result)}},800)}
+async function extractSRT(){await fetch('/api/extract',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:document.getElementById('url').value,lang:document.getElementById('elang').value})});poll('1',r=>{document.getElementById('esrt').value=r.srt;alert('ပြီးစီးပါပြီ ('+r.method+')')})}
+function toT2(){document.getElementById('ssrt').value=document.getElementById('esrt').value;document.querySelectorAll('.tab-btn')[1].click()}
+async function transSRT(){await fetch('/api/translate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({srt:document.getElementById('ssrt').value,target_lang:document.getElementById('tlang').value})});poll('2',r=>{document.getElementById('tsrt').value=r.srt})}
+function toT3(){parseSRT(document.getElementById('tsrt').value);document.querySelectorAll('.tab-btn')[2].click()}
+function dlTxt(id,fn){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([document.getElementById(id).value],{type:'text/plain'}));a.download=fn;a.click()}
+function upMedia(){let fd=new FormData(),v=document.getElementById('vfile').files[0],s=document.getElementById('sfile').files[0];if(v)fd.append('video',v);if(s)fd.append('srt',s);document.getElementById('prog-up').style.display='block';let x=new XMLHttpRequest();x.open('POST','/api/upload',true);x.upload.onprogress=e=>{if(e.lengthComputable){let c=Math.round(e.loaded/e.total*100);document.getElementById('pup-pct').innerText=c+'%';document.getElementById('pup-fill').style.width=c+'%'}};x.onload=()=>{let d=JSON.parse(x.responseText);document.getElementById('pup-msg').innerText='Import ပြီးစီးပါပြီ (100%)';if(d.video){vName=d.video;document.getElementById('player').src='/files/uploads/'+d.video}if(d.srt_content)parseSRT(d.srt_content)};x.send(fd)}
+async function upFont(){let fd=new FormData(),f=document.getElementById('ffile').files[0];if(!f)return;fd.append('font',f);let r=await fetch('/api/upload',{method:'POST',body:fd}),d=await r.json();if(d.font){let n=d.font.replace('.ttf','');document.getElementById('fsel').add(new Option(n,n));document.getElementById('fsel').value=n;alert('Font ထည့်ပြီးပါပြီ')}}
+function t2s(t){let[h,m]=t.trim().split(','),[a,b,c]=h.split(':').map(Number);return a*3600+b*60+c+Number(m)/1000}
+function s2t(s){if(s<0)s=0;return String(Math.floor(s/3600)).padStart(2,'0')+':'+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0')+','+String(Math.round(s%1*1000)).padStart(3,'0')}
+function parseSRT(txt){subs=[];txt.trim().split(/\n\s*\n/).forEach(b=>{let l=b.split('\n');if(l.length>=3&&l[1].includes('-->')){let[a,c]=l[1].split('-->');subs.push({start:t2s(a),end:t2s(c),text:l.slice(2).join('\n'),hidden:false})}});renderSubs()}
+function renderSubs(){let l=document.getElementById('slist');l.innerHTML='';subs.forEach((s,i)=>{let d=document.createElement('div');d.className='sub-item'+(s.hidden?' hidden-sub':'');d.innerHTML='<div class="row" style="font-size:11px"><span>'+s2t(s.start)+'->'+s2t(s.end)+'</span><button class="time-btn" onclick="adj('+i+',-0.5)">-0.5s</button><button class="time-btn" onclick="adj('+i+',0.5)">+0.5s</button><button class="danger" onclick="tog('+i+')">'+(s.hidden?'Show':'Hide')+'</button></div><textarea rows="2" onchange="subs['+i+'].text=this.value">'+s.text+'</textarea>';l.appendChild(d)})}
+function adj(i,d){subs[i].start=Math.max(0,subs[i].start+d);subs[i].end=Math.max(0.5,subs[i].end+d);renderSubs()}
+function tog(i){subs[i].hidden=!subs[i].hidden;renderSubs()}
+function buildSRT(){let o=[],x=1;subs.forEach(s=>{if(!s.hidden)o.push((x++)+'\n'+s2t(s.start)+' --> '+s2t(s.end)+'\n'+s.text)});return o.join('\n\n')}
+function expSRT(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buildSRT()],{type:'text/plain'}));a.download='edited.srt';a.click()}
+function upStyle(){let b=document.getElementById('live-sub');b.style.fontFamily=document.getElementById('fsel').value;b.style.fontSize=document.getElementById('fsize').value+'px';b.style.color=document.getElementById('tcol').value;b.style.backgroundColor=document.getElementById('bgen').value==='true'?document.getElementById('bgcol').value+'aa':'transparent'}
+document.getElementById('player').addEventListener('timeupdate',function(){let t=this.currentTime,a=subs.find(s=>!s.hidden&&t>=s.start&&t<=s.end);document.getElementById('live-sub').innerText=a?a.text:''});
+async function expVid(){if(!vName)return alert('Video ရွေးပါ');await fetch('/api/export_video',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({video:vName,srt:buildSRT(),bypass:document.getElementById('bypass').checked,style:{font:document.getElementById('fsel').value,size:document.getElementById('fsize').value,color:document.getElementById('tcol').value,bg_enabled:document.getElementById('bgen').value==='true',bg_color:document.getElementById('bgcol').value}})});poll('3',r=>{document.getElementById('exp-res').innerHTML='<a href="'+r.video_url+'" download="final.mp4"><button class="primary">Download MP4 (100%)</button></a>'})}
+upStyle();
+</script>
+</body>
+</html>
