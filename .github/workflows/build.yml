@@ -28,10 +28,8 @@ jobs:
           cp build/bin/whisper-cli ../app/src/main/jniLibs/arm64-v8a/libwhisper.so
           cp models/ggml-tiny.bin ../app/src/main/assets/
           cd ..
-          FFURL=$(echo "aHR0cHM6Ly9naXRodWIuY29tL2V1Z2VuZWRhcmUvdGhpbmdzL3JlbGVhc2VzL2Rvd25sb2FkL2ZmbXBlZy02LjAuMS9mZm1wZWctNi4wLjEtYW5kcm9pZC1hcm02NC56aXA=" | base64 -d)
-          curl -L "$FFURL" -o ff.zip
-          unzip -o ff.zip
-          cp ffmpeg app/src/main/jniLibs/arm64-v8a/libffmpeg.so
+          pip install --platform manylinux2014_aarch64 --only-binary=:all: --target=ffpkg imageio-ffmpeg
+          cp ffpkg/imageio_ffmpeg/binaries/ffmpeg* app/src/main/jniLibs/arm64-v8a/libffmpeg.so
       - run: gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with:
